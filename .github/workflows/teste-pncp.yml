@@ -1,0 +1,21 @@
+name: Teste de acesso ao PNCP
+on:
+  push:
+    branches: [teste-pncp]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta e baixa o edital de São Gonçalo do Amarante/RN
+        run: |
+          set -x
+          curl -sS -o /dev/null -w "busca: %{http_code}\n" "https://pncp.gov.br/api/search/?q=portal%20da%20transparencia&tipos_documento=edital&pagina=1&tam_pagina=5&status=recebendo_proposta"
+          curl -sS "https://pncp.gov.br/api/pncp/v1/orgaos/09427998000180/compras/2026/22/arquivos" -o arquivos.json -w "arquivos: %{http_code}\n"
+          head -c 600 arquivos.json; echo
+          mkdir -p edital
+          curl -sSL "https://pncp.gov.br/pncp-api/v1/orgaos/09427998000180/compras/2026/22/arquivos/8" -o edital/Edital_PE_006_2026_retificado.pdf -w "pdf: %{http_code} %{size_download} bytes\n"
+          file edital/*.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edital-sao-goncalo
+          path: edital/
